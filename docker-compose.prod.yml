@@ -1,0 +1,21 @@
+version: "3.8"
+
+services:
+  php:
+    environment:
+      - APP_ENV=prod
+      - APP_DEBUG=0
+    volumes: []  # Remove dev bind-mount; use built image
+
+  nginx:
+    volumes: []  # Remove dev bind-mount
+    ports: []    # Don't expose directly; use reverse proxy in production
+
+  database:
+    ports: []    # Don't expose MySQL directly in production
+    restart: always
+
+  adminer:
+    # Disable adminer in production
+    profiles:
+      - admin
