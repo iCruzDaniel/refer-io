@@ -1,0 +1,52 @@
+security:
+    # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
+    password_hashers:
+        App\Entity\Employee: 'auto'
+
+    # Role hierarchy per SDD §5: ROLE_ADMIN (4) > ROLE_MANAGER (3) > ROLE_SUPERVISOR (2) > ROLE_EMPLOYEE (1)
+    role_hierarchy:
+        ROLE_ADMIN: [ROLE_MANAGER, ROLE_SUPERVISOR, ROLE_EMPLOYEE]
+        ROLE_MANAGER: [ROLE_SUPERVISOR, ROLE_EMPLOYEE]
+        ROLE_SUPERVISOR: [ROLE_EMPLOYEE]
+
+    # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
+    providers:
+        app_employee_provider:
+            entity:
+                class: App\Entity\Employee
+                property: email
+
+    firewalls:
+        dev:
+            # Ensure dev tools and static assets are always allowed
+            pattern: ^/(_profiler|_wdt|assets|build)/
+            security: false
+        main:
+            lazy: true
+            provider: app_employee_provider
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                default_target_path: app_home
+                enable_csrf: true
+            logout:
+                path: app_logout
+                target: app_login
+
+    # Note: Only the *first* matching rule is applied
+    access_control:
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/organizations, roles: ROLE_ADMIN }
+        - { path: ^/employees, roles: ROLE_ADMIN }
+        - { path: ^/, roles: ROLE_EMPLOYEE }
+
+when@test:
+    security:
+        password_hashers:
+            # Password hashers are resource-intensive by design to ensure security.
+            # In tests, it's safe to reduce their cost to improve performance.
+            App\Entity\Employee:
+                algorithm: auto
+                cost: 4 # Lowest possible value for bcrypt
+                time_cost: 3 # Lowest possible value for argon
+                memory_cost: 10 # Lowest possible value for argon

@@ -1,0 +1,61 @@
+version: "3.8"
+
+services:
+  php:
+    build:
+      context: ./docker/php
+    container_name: referio_php
+    volumes:
+      - ./:/var/www/referio
+    environment:
+      - APP_ENV=${APP_ENV:-dev}
+    depends_on:
+      - database
+    networks:
+      - referio_net
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: referio_nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/referio
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - referio_net
+
+  database:
+    image: mysql:8.0
+    container_name: referio_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: referio_db
+      MYSQL_USER: referio_user
+      MYSQL_PASSWORD: referio_pass
+      MYSQL_ROOT_PASSWORD: root_pass
+    volumes:
+      - referio_db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - referio_net
+
+  adminer:
+    image: adminer
+    container_name: referio_adminer
+    ports:
+      - "8081:8080"
+    depends_on:
+      - database
+    networks:
+      - referio_net
+
+networks:
+  referio_net:
+    driver: bridge
+
+volumes:
+  referio_db_data:

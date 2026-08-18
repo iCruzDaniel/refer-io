@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}ReferIO{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        <style>
+            :root {
+                --sidebar-width: 250px;
+                --topbar-height: 56px;
+            }
+
+            @media (min-width: 992px) {
+                .app-layout {
+                    display: flex;
+                    min-height: 100vh;
+                }
+                .app-sidebar {
+                    width: var(--sidebar-width);
+                    min-height: 100vh;
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    z-index: 1030;
+                    background: #212529;
+                    color: #fff;
+                    overflow-y: auto;
+                    transition: transform .3s ease;
+                }
+                .app-main {
+                    margin-left: var(--sidebar-width);
+                    width: calc(100% - var(--sidebar-width));
+                    display: flex;
+                    flex-direction: column;
+                    min-height: 100vh;
+                }
+                .app-topbar {
+                    position: sticky;
+                    top: 0;
+                    z-index: 1020;
+                }
+            }
+
+            @media (max-width: 991.98px) {
+                .app-sidebar {
+                    width: 100%;
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    z-index: 1040;
+                    transform: translateX(-100%);
+                    transition: transform .3s ease;
+                }
+                .app-sidebar.show {
+                    transform: translateX(0);
+                }
+                .app-main {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    min-height: 100vh;
+                }
+            }
+
+            .sidebar-brand {
+                padding: 1rem 1.25rem;
+                font-size: 1.25rem;
+                font-weight: 700;
+                letter-spacing: .025em;
+                border-bottom: 1px solid rgba(255,255,255,.1);
+                display: flex;
+                align-items: center;
+                gap: .5rem;
+            }
+            .sidebar-brand i {
+                font-size: 1.5rem;
+                color: #0d6efd;
+            }
+
+            .sidebar-nav {
+                padding: .5rem 0;
+                list-style: none;
+                margin: 0;
+            }
+            .sidebar-nav .nav-section {
+                padding: .75rem 1.25rem .25rem;
+                font-size: .7rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: .08em;
+                color: rgba(255,255,255,.4);
+            }
+            .sidebar-nav .nav-link {
+                display: flex;
+                align-items: center;
+                gap: .75rem;
+                padding: .5rem 1.25rem;
+                color: rgba(255,255,255,.7);
+                text-decoration: none;
+                font-size: .875rem;
+                transition: background .15s, color .15s;
+                border-left: 3px solid transparent;
+            }
+            .sidebar-nav .nav-link:hover {
+                background: rgba(255,255,255,.08);
+                color: #fff;
+            }
+            .sidebar-nav .nav-link.active {
+                background: rgba(13,110,253,.15);
+                color: #0d6efd;
+                border-left-color: #0d6efd;
+                font-weight: 500;
+            }
+            .sidebar-nav .nav-link i {
+                width: 1.25rem;
+                text-align: center;
+                font-size: 1rem;
+            }
+
+            .sidebar-footer {
+                padding: .75rem 1.25rem;
+                border-top: 1px solid rgba(255,255,255,.1);
+                font-size: .75rem;
+                color: rgba(255,255,255,.4);
+            }
+
+            .topbar {
+                background: #fff;
+                border-bottom: 1px solid #dee2e6;
+                padding: 0 1.25rem;
+                height: var(--topbar-height);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .topbar .user-info {
+                display: flex;
+                align-items: center;
+                gap: .5rem;
+                font-size: .875rem;
+            }
+            .topbar .user-avatar {
+                width: 32px;
+                height: 32px;
+                border-radius: 50%;
+                background: #0d6efd;
+                color: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: .75rem;
+                font-weight: 600;
+            }
+
+            .page-content {
+                flex: 1;
+                padding: 1.5rem;
+            }
+            @media (min-width: 992px) {
+                .page-content {
+                    padding: 2rem;
+                }
+            }
+
+            .page-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 1.5rem;
+                flex-wrap: wrap;
+                gap: .75rem;
+            }
+            .page-header h1 {
+                font-size: 1.5rem;
+                font-weight: 600;
+                margin: 0;
+            }
+
+            /* Mobile sidebar overlay */
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,.5);
+                z-index: 1035;
+            }
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+            /* KPI Cards */
+            .kpi-card {
+                border: none;
+                border-radius: .75rem;
+                transition: box-shadow .2s;
+            }
+            .kpi-card:hover {
+                box-shadow: 0 .5rem 1rem rgba(0,0,0,.08) !important;
+            }
+            .kpi-card .kpi-icon {
+                width: 48px;
+                height: 48px;
+                border-radius: .5rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.25rem;
+            }
+            .kpi-card .kpi-value {
+                font-size: 1.75rem;
+                font-weight: 700;
+                line-height: 1.2;
+            }
+            .kpi-card .kpi-label {
+                font-size: .8rem;
+                color: #6c757d;
+                text-transform: uppercase;
+                letter-spacing: .04em;
+                font-weight: 500;
+            }
+
+            /* Status badge consistency */
+            .badge-status { font-weight: 500; padding: .35em .65em; }
+
+            /* Form spacing */
+            .form-card .form-check.form-switch {
+                margin-top: .5rem;
+            }
+
+            /* Footer */
+            .app-footer {
+                padding: 1rem;
+                text-align: center;
+                font-size: .75rem;
+                color: #6c757d;
+                border-top: 1px solid #e9ecef;
+            }
+        </style>
+        {% block stylesheets %}{% endblock %}
+
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %}
+
+        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
+        {% if frankenphp_hot_reload %}
+        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
+        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
+        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
+        {% endif %}
+    </head>
+    <body>
+        {% if app.user %}
+        {# === SIDEBAR OVERLAY (mobile) === #}
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+        {# === SIDEBAR === #}
+        <nav class="app-sidebar" id="appSidebar">
+            <div class="sidebar-brand">
+                <i class="bi bi-diagram-3-fill"></i>
+                <span>ReferIO</span>
+            </div>
+            <ul class="sidebar-nav">
+                <li class="nav-section">Principal</li>
+                <li>
+                    <a class="nav-link {% if app.request.attributes.get('_route') == 'app_home' %}active{% endif %}"
+                       href="{{ path('app_home') }}">
+                        <i class="bi bi-house-door"></i> Inicio
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-link {% if app.request.attributes.get('_route') starts with 'app_referral' %}active{% endif %}"
+                       href="{{ path('app_referral_index') }}">
+                        <i class="bi bi-people"></i> Referidos
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-link {% if app.request.attributes.get('_route') starts with 'app_benefit' %}active{% endif %}"
+                       href="{{ path('app_benefit_index') }}">
+                        <i class="bi bi-gift"></i> Beneficios
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-link {% if app.request.attributes.get('_route') starts with 'app_coupon' %}active{% endif %}"
+                       href="{{ path('app_coupon_validate') }}">
+                        <i class="bi bi-ticket-perforated"></i> Cupones
+                    </a>
+                </li>
+
+                {% if is_granted('ROLE_ADMIN') %}
+                <li class="nav-section">Administraci&oacute;n</li>
+                <li>
+                    <a class="nav-link {% if app.request.attributes.get('_route') starts with 'app_organization' %}active{% endif %}"
+                       href="{{ path('app_organization_index') }}">
+                        <i class="bi bi-building"></i> Organizaciones
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-link {% if app.request.attributes.get('_route') starts with 'app_employee' %}active{% endif %}"
+                       href="{{ path('app_employee_index') }}">
+                        <i class="bi bi-person-badge"></i> Empleados
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+            <div class="sidebar-footer">
+                ReferIO &middot; MVP
+            </div>
+        </nav>
+
+        {# === MAIN LAYOUT === #}
+        <div class="app-main">
+            {# === TOP BAR === #}
+            <header class="app-topbar topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn btn-sm btn-outline-secondary d-lg-none" onclick="toggleSidebar()" aria-label="Menu">
+                        <i class="bi bi-list fs-4"></i>
+                    </button>
+                    <span class="text-muted d-none d-md-inline small">
+                        {% block breadcrumb %}{% endblock %}
+                    </span>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar">
+                        {{ app.user.firstName|first }}{{ app.user.lastName|first }}
+                    </div>
+                    <div class="d-none d-sm-block">
+                        <div class="fw-medium">{{ app.user.fullName }}</div>
+                        <div class="text-muted" style="font-size:.7rem;">
+                            {% for role in app.user.roles %}
+                                {% if role != 'ROLE_EMPLOYEE' %}
+                                    <span class="badge bg-secondary">{{ role|replace({'ROLE_': ''}) }}</span>
+                                {% endif %}
+                            {% endfor %}
+                            Nivel {{ app.user.hierarchyLevel }}
+                        </div>
+                    </div>
+                    <a href="{{ path('app_logout') }}" class="btn btn-sm btn-outline-danger ms-2" title="Cerrar sesi&oacute;n">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </a>
+                </div>
+            </header>
+
+            {# === PAGE CONTENT === #}
+            <div class="page-content">
+                {% for label, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                            {% if label == 'success' %}
+                                <i class="bi bi-check-circle me-1"></i>
+                            {% elseif label == 'danger' %}
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+                            {% elseif label == 'warning' %}
+                                <i class="bi bi-exclamation-circle me-1"></i>
+                            {% elseif label == 'info' %}
+                                <i class="bi bi-info-circle me-1"></i>
+                            {% endif %}
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+
+                {% block body %}{% endblock %}
+            </div>
+
+            {# === FOOTER === #}
+            <footer class="app-footer">
+                ReferIO &middot; Sistema de gesti&oacute;n de referidos y beneficios
+            </footer>
+        </div>
+        {% else %}
+            {# === UNAUTHENTICATED: no sidebar, full-width === #}
+            {% block body_unauthenticated %}{% endblock %}
+        {% endif %}
+
+        <script>
+            function toggleSidebar() {
+                var sidebar = document.getElementById('appSidebar');
+                var overlay = document.getElementById('sidebarOverlay');
+                sidebar.classList.toggle('show');
+                overlay.classList.toggle('show');
+                document.body.style.overflow = sidebar.classList.contains('show') ? 'hidden' : '';
+            }
+            function closeSidebar() {
+                var sidebar = document.getElementById('appSidebar');
+                var overlay = document.getElementById('sidebarOverlay');
+                sidebar.classList.remove('show');
+                overlay.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        </script>
+        {% block javascripts_bottom %}{% endblock %}
+    </body>
+</html>
