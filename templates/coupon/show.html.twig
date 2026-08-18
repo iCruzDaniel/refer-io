@@ -1,0 +1,155 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Cup&oacute;n {{ coupon.code }} &middot; ReferIO{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1><i class="bi bi-ticket-perforated me-2 text-info"></i>Cup&oacute;n <code>{{ coupon.code }}</code></h1>
+    <div class="d-flex gap-2">
+        <a href="{{ path('app_coupon_validate') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-search me-1"></i> Validar otro
+        </a>
+        <a href="{{ path('app_referral_show', {id: coupon.referral.id}) }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Ver referido
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold"><i class="bi bi-ticket me-1"></i> Detalle del cup&oacute;n</span>
+                {% set statusColors = {
+                    'ACTIVE': 'success',
+                    'USED': 'info',
+                    'EXPIRED': 'secondary',
+                    'CANCELLED': 'danger'
+                } %}
+                <span class="badge badge-status bg-{{ statusColors[coupon.status] ?? 'secondary' }}">
+                    {% if coupon.status == 'ACTIVE' %}Activo
+                    {% elseif coupon.status == 'USED' %}Canjeado
+                    {% elseif coupon.status == 'EXPIRED' %}Expirado
+                    {% elseif coupon.status == 'CANCELLED' %}Cancelado
+                    {% else %}{{ coupon.status }}
+                    {% endif %}
+                </span>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-muted">C&oacute;digo</dt>
+                    <dd class="col-sm-8"><code class="fs-5">{{ coupon.code }}</code></dd>
+
+                    <dt class="col-sm-4 text-muted">Beneficio</dt>
+                    <dd class="col-sm-8 fw-medium">{{ coupon.benefit.name }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Descuento aplicado</dt>
+                    <dd class="col-sm-8 fw-medium">
+                        {% if coupon.benefit.type == 'PERCENTAGE' %}
+                            {{ coupon.discountValueApplied }}%
+                        {% else %}
+                            {{ coupon.discountValueApplied }} &euro;
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted">Cliente</dt>
+                    <dd class="col-sm-8">{{ coupon.referral.customerName }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Emitido por</dt>
+                    <dd class="col-sm-8">{{ coupon.issuedBy.fullName }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Emitido el</dt>
+                    <dd class="col-sm-8">{{ coupon.issuedAt|date('d/m/Y H:i') }}</dd>
+
+                    <dt class="col-sm-4 text-muted">V&aacute;lido hasta</dt>
+                    <dd class="col-sm-8">
+                        {% if date(coupon.expiresAt) < date() %}
+                            <span class="text-danger">{{ coupon.expiresAt|date('d/m/Y H:i') }}</span>
+                            <small class="text-danger">(expirado)</small>
+                        {% else %}
+                            {{ coupon.expiresAt|date('d/m/Y H:i') }}
+                        {% endif %}
+                    </dd>
+
+                    {% if coupon.usedAt %}
+                        <dt class="col-sm-4 text-muted">Canjeado el</dt>
+                        <dd class="col-sm-8">{{ coupon.usedAt|date('d/m/Y H:i') }}</dd>
+
+                        <dt class="col-sm-4 text-muted">Canjeado por</dt>
+                        <dd class="col-sm-8">{{ coupon.redeemedBy }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-semibold">
+                <i class="bi bi-lightning me-1"></i> Acciones
+            </div>
+            <div class="card-body d-flex flex-column gap-2">
+                {% if is_granted('CAN_REDEEM', coupon) %}
+                    <form action="{{ path('app_coupon_redeem', {id: coupon.id}) }}" method="post">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-check-circle me-1"></i> Canjear cup&oacute;n
+                        </button>
+                    </form>
+                {% endif %}
+
+                {% if is_granted('CAN_CANCEL', coupon) %}
+                    <button type="button" class="btn btn-outline-danger w-100" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                        <i class="bi bi-x-circle me-1"></i> Cancelar cup&oacute;n
+                    </button>
+                {% endif %}
+
+                {% if not is_granted('CAN_REDEEM', coupon) and not is_granted('CAN_CANCEL', coupon) %}
+                    <div class="text-center py-3">
+                        <i class="bi bi-lock text-muted fs-1"></i>
+                        <p class="text-muted small mb-0 mt-2">
+                            Este cup&oacute;n est&aacute; en estado
+                            <span class="badge badge-status bg-{{ statusColors[coupon.status] ?? 'secondary' }}">
+                                {% if coupon.status == 'ACTIVE' %}Activo
+                                {% elseif coupon.status == 'USED' %}Canjeado
+                                {% elseif coupon.status == 'EXPIRED' %}Expirado
+                                {% elseif coupon.status == 'CANCELLED' %}Cancelado
+                                {% else %}{{ coupon.status }}
+                                {% endif %}
+                            </span>
+                            y no admite m&aacute;s acciones.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{# === CANCEL CONFIRMATION MODAL === #}
+{% if is_granted('CAN_CANCEL', coupon) %}
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-bottom-0">
+                <h5 class="modal-title" id="cancelModalLabel">
+                    <i class="bi bi-exclamation-triangle text-danger me-1"></i> Cancelar cup&oacute;n
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p>&iquest;Seguro que deseas cancelar el cup&oacute;n <code>{{ coupon.code }}</code>?</p>
+                <p class="text-muted small mb-0">Esta acci&oacute;n no se puede deshacer. El cup&oacute;n quedar&aacute; marcado como cancelado permanentemente.</p>
+            </div>
+            <div class="modal-footer border-top-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <form action="{{ path('app_coupon_cancel', {id: coupon.id}) }}" method="post">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle me-1"></i> S&iacute;, cancelar cup&oacute;n
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
