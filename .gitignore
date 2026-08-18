@@ -27,3 +27,8 @@
 ###> docs ###
 /docs/
 ###< docs ###
+
+###> opencode ###
+/.omo/
+/.codegraph/
+###< opencode ###
