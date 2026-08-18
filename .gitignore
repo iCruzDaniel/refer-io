@@ -30,5 +30,6 @@
 
 ###> opencode ###
 /.omo/
+/.codegraph
 /.codegraph/
 ###< opencode ###
