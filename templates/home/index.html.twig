@@ -1,0 +1,278 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inicio &middot; ReferIO{% endblock %}
+
+{% block body %}
+<div class="mb-4">
+    <h1 class="h3 mb-1">Bienvenido, {{ app.user.firstName }}</h1>
+    <p class="text-muted mb-0">
+        {% if is_granted('ROLE_ADMIN') %}
+            Panel de administraci&oacute;n &middot; Organizaci&oacute;n: {{ app.user.organization.name }}
+        {% elseif is_granted('ROLE_MANAGER') %}
+            Panel de gesti&oacute;n &middot; Nivel {{ app.user.hierarchyLevel }}
+        {% else %}
+            Panel de empleado &middot; Nivel {{ app.user.hierarchyLevel }}
+        {% endif %}
+    </p>
+</div>
+
+{% if is_granted('ROLE_ADMIN') %}
+    {# === ADMIN DASHBOARD === #}
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <a href="{{ path('app_employee_index') }}" class="text-decoration-none">
+                <div class="card kpi-card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="kpi-label mb-1">Empleados</div>
+                                <div class="kpi-value text-primary">
+                                    <i class="bi bi-person-badge"></i>
+                                </div>
+                            </div>
+                            <div class="kpi-icon bg-primary bg-opacity-10 text-primary">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 small text-muted">
+                            Gestionar empleados y roles
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <a href="{{ path('app_referral_index') }}" class="text-decoration-none">
+                <div class="card kpi-card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="kpi-label mb-1">Referidos</div>
+                                <div class="kpi-value text-success">
+                                    <i class="bi bi-person-plus"></i>
+                                </div>
+                            </div>
+                            <div class="kpi-icon bg-success bg-opacity-10 text-success">
+                                <i class="bi bi-person-plus-fill"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 small text-muted">
+                            Ver todos los referidos
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <a href="{{ path('app_benefit_index') }}" class="text-decoration-none">
+                <div class="card kpi-card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="kpi-label mb-1">Beneficios</div>
+                                <div class="kpi-value text-warning">
+                                    <i class="bi bi-gift"></i>
+                                </div>
+                            </div>
+                            <div class="kpi-icon bg-warning bg-opacity-10 text-warning">
+                                <i class="bi bi-gift-fill"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 small text-muted">
+                            Cat&aacute;logo de beneficios
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <a href="{{ path('app_coupon_validate') }}" class="text-decoration-none">
+                <div class="card kpi-card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="kpi-label mb-1">Cupones</div>
+                                <div class="kpi-value text-info">
+                                    <i class="bi bi-ticket-perforated"></i>
+                                </div>
+                            </div>
+                            <div class="kpi-icon bg-info bg-opacity-10 text-info">
+                                <i class="bi bi-ticket-perforated-fill"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 small text-muted">
+                            Validar y gestionar cupones
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-building me-1"></i> Organizaci&oacute;n
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Nombre</dt>
+                        <dd class="col-sm-8">{{ app.user.organization.name }}</dd>
+                        <dt class="col-sm-4">NIF/CIF</dt>
+                        <dd class="col-sm-8">{{ app.user.organization.taxId ?? '-' }}</dd>
+                    </dl>
+                    <a href="{{ path('app_organization_edit', {id: app.user.organization.id}) }}" class="btn btn-sm btn-outline-primary mt-3">
+                        <i class="bi bi-pencil me-1"></i> Editar organizaci&oacute;n
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-clock-history me-1"></i> Acciones r&aacute;pidas
+                </div>
+                <div class="card-body d-flex flex-column gap-2">
+                    <a href="{{ path('app_employee_new') }}" class="btn btn-outline-primary text-start">
+                        <i class="bi bi-person-plus me-2"></i> Nuevo empleado
+                    </a>
+                    <a href="{{ path('app_benefit_new') }}" class="btn btn-outline-success text-start">
+                        <i class="bi bi-gift me-2"></i> Nuevo beneficio
+                    </a>
+                    <a href="{{ path('app_coupon_validate') }}" class="btn btn-outline-info text-start">
+                        <i class="bi bi-search me-2"></i> Validar cup&oacute;n
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% elseif is_granted('ROLE_EMPLOYEE') %}
+    {# === EMPLOYEE DASHBOARD === #}
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4">
+            <a href="{{ path('app_referral_index') }}" class="text-decoration-none">
+                <div class="card kpi-card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="kpi-label mb-1">Mis referidos</div>
+                                <div class="kpi-value text-primary">
+                                    <i class="bi bi-people"></i>
+                                </div>
+                            </div>
+                            <div class="kpi-icon bg-primary bg-opacity-10 text-primary">
+                                <i class="bi bi-person-plus-fill"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 small text-muted">
+                            Ver y gestionar
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-6 col-md-4">
+            <a href="{{ path('app_referral_new') }}" class="text-decoration-none">
+                <div class="card kpi-card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="kpi-label mb-1">Nuevo referido</div>
+                                <div class="kpi-value text-success">
+                                    <i class="bi bi-plus-circle"></i>
+                                </div>
+                            </div>
+                            <div class="kpi-icon bg-success bg-opacity-10 text-success">
+                                <i class="bi bi-plus-circle-fill"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 small text-muted">
+                            Registrar cliente
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-6 col-md-4">
+            <a href="{{ path('app_coupon_validate') }}" class="text-decoration-none">
+                <div class="card kpi-card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="kpi-label mb-1">Cupones</div>
+                                <div class="kpi-value text-info">
+                                    <i class="bi bi-ticket-perforated"></i>
+                                </div>
+                            </div>
+                            <div class="kpi-icon bg-info bg-opacity-10 text-info">
+                                <i class="bi bi-ticket-perforated-fill"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 small text-muted">
+                            Validar y canjear
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-clock-history me-1"></i> Acciones r&aacute;pidas
+                </div>
+                <div class="card-body d-flex flex-column gap-2">
+                    <a href="{{ path('app_referral_new') }}" class="btn btn-outline-primary text-start">
+                        <i class="bi bi-person-plus me-2"></i> Registrar nuevo referido
+                    </a>
+                    <a href="{{ path('app_benefit_index') }}" class="btn btn-outline-success text-start">
+                        <i class="bi bi-gift me-2"></i> Ver cat&aacute;logo de beneficios
+                    </a>
+                    <a href="{{ path('app_coupon_validate') }}" class="btn btn-outline-info text-start">
+                        <i class="bi bi-search me-2"></i> Validar un cup&oacute;n
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-info-circle me-1"></i> Tu perfil
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Nombre</dt>
+                        <dd class="col-sm-8">{{ app.user.fullName }}</dd>
+                        <dt class="col-sm-4">Email</dt>
+                        <dd class="col-sm-8">{{ app.user.email }}</dd>
+                        <dt class="col-sm-4">Organizaci&oacute;n</dt>
+                        <dd class="col-sm-8">{{ app.user.organization.name }}</dd>
+                        <dt class="col-sm-4">Nivel jer&aacute;rquico</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-primary">Nivel {{ app.user.hierarchyLevel }}</span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
