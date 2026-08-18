@@ -1,0 +1,87 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Empleados &middot; ReferIO{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1><i class="bi bi-person-badge me-2 text-primary"></i>Empleados</h1>
+    <a href="{{ path('app_employee_new') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i> Nuevo empleado
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        {% if employees|length > 0 %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3" style="width: 60px;">#</th>
+                            <th>Nombre</th>
+                            <th class="d-none d-md-table-cell">Email</th>
+                            <th class="d-none d-lg-table-cell">Organizaci&oacute;n</th>
+                            <th>Nivel</th>
+                            <th class="d-none d-md-table-cell">Roles</th>
+                            <th>Estado</th>
+                            <th class="text-end pe-3">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for employee in employees %}
+                        <tr>
+                            <td class="ps-3 text-muted">{{ employee.id }}</td>
+                            <td class="fw-medium">{{ employee.fullName }}</td>
+                            <td class="d-none d-md-table-cell">{{ employee.email }}</td>
+                            <td class="d-none d-lg-table-cell">{{ employee.organization?.name ?? '-' }}</td>
+                            <td>
+                                <span class="badge badge-status bg-{{ ['', 'info', 'primary', 'warning', 'danger'][employee.hierarchyLevel] }}">
+                                    Nivel {{ employee.hierarchyLevel }}
+                                </span>
+                            </td>
+                            <td class="d-none d-md-table-cell">
+                                {% for role in employee.roles %}
+                                    {% if role != 'ROLE_EMPLOYEE' %}
+                                        <span class="badge bg-secondary me-1">{{ role|replace({'ROLE_': ''}) }}</span>
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                            <td>
+                                {% if employee.active %}
+                                    <span class="badge badge-status bg-success">Activo</span>
+                                {% else %}
+                                    <span class="badge badge-status bg-secondary">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-3">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ path('app_employee_edit', {id: employee.id}) }}" class="btn btn-outline-primary" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form action="{{ path('app_employee_deactivate', {id: employee.id}) }}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-{{ employee.active ? 'warning' : 'success' }}" title="{{ employee.active ? 'Desactivar' : 'Activar' }}">
+                                            <i class="bi bi-{{ employee.active ? 'slash-circle' : 'check-circle' }}"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-people text-primary" style="font-size: 2rem;"></i>
+                </div>
+                <h5 class="text-muted">No hay empleados registrados</h5>
+                <p class="text-muted mb-3">Crea el primer empleado para comenzar a gestionar referidos.</p>
+                <a href="{{ path('app_employee_new') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i> Crear el primero
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

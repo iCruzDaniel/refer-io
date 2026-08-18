@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Organizaciones &middot; ReferIO{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1><i class="bi bi-building me-2 text-info"></i>Organizaciones</h1>
+    <a href="{{ path('app_organization_new') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i> Nueva organizaci&oacute;n
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        {% if organizations|length > 0 %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3" style="width: 60px;">#</th>
+                            <th>Nombre</th>
+                            <th class="d-none d-md-table-cell">NIF/CIF</th>
+                            <th>Estado</th>
+                            <th class="d-none d-sm-table-cell">Creada</th>
+                            <th class="text-end pe-3">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for organization in organizations %}
+                        <tr>
+                            <td class="ps-3 text-muted">{{ organization.id }}</td>
+                            <td class="fw-medium">{{ organization.name }}</td>
+                            <td class="d-none d-md-table-cell">{{ organization.taxId ?? '-' }}</td>
+                            <td>
+                                {% if organization.active %}
+                                    <span class="badge badge-status bg-success">Activa</span>
+                                {% else %}
+                                    <span class="badge badge-status bg-secondary">Inactiva</span>
+                                {% endif %}
+                            </td>
+                            <td class="d-none d-sm-table-cell text-muted">{{ organization.createdAt|date('d/m/Y H:i') }}</td>
+                            <td class="text-end pe-3">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ path('app_organization_edit', {id: organization.id}) }}" class="btn btn-outline-primary" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form action="{{ path('app_organization_deactivate', {id: organization.id}) }}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-{{ organization.active ? 'warning' : 'success' }}" title="{{ organization.active ? 'Desactivar' : 'Activar' }}">
+                                            <i class="bi bi-{{ organization.active ? 'slash-circle' : 'check-circle' }}"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-info bg-opacity-10 mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-building text-info" style="font-size: 2rem;"></i>
+                </div>
+                <h5 class="text-muted">No hay organizaciones registradas</h5>
+                <p class="text-muted mb-3">Crea la primera organizaci&oacute;n para comenzar.</p>
+                <a href="{{ path('app_organization_new') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i> Crear la primera
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
