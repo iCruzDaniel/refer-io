@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Editar beneficio &middot; ReferIO{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1><i class="bi bi-pencil-square me-2 text-warning"></i>Editar: {{ benefit.name }}</h1>
+    <a href="{{ path('app_benefit_index') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Volver
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-semibold">
+                <i class="bi bi-gift me-1"></i> Datos del beneficio
+            </div>
+            <div class="card-body">
+                {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            {{ form_label(form.name) }}
+                            {{ form_widget(form.name) }}
+                            {{ form_errors(form.name) }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            {{ form_label(form.description) }}
+                            {{ form_widget(form.description) }}
+                            {{ form_errors(form.description) }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            {{ form_label(form.type) }}
+                            {{ form_widget(form.type) }}
+                            {{ form_errors(form.type) }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form_label(form.value) }}
+                            {{ form_widget(form.value) }}
+                            {{ form_errors(form.value) }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form_label(form.maxValue) }}
+                            {{ form_widget(form.maxValue) }}
+                            {{ form_errors(form.maxValue) }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            {{ form_label(form.minHierarchyLevelRequired) }}
+                            {{ form_widget(form.minHierarchyLevelRequired) }}
+                            {{ form_errors(form.minHierarchyLevelRequired) }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.validFrom) }}
+                            {{ form_widget(form.validFrom) }}
+                            {{ form_errors(form.validFrom) }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.validTo) }}
+                            {{ form_widget(form.validTo) }}
+                            {{ form_errors(form.validTo) }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="form-check form-switch">
+                                {{ form_widget(form.active) }}
+                                {{ form_label(form.active) }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i> Actualizar beneficio
+                        </button>
+                        <a href="{{ path('app_benefit_index') }}" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

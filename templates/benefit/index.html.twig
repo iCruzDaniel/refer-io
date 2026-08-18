@@ -1,0 +1,110 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Cat&aacute;logo de beneficios &middot; ReferIO{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1><i class="bi bi-gift me-2 text-warning"></i>Cat&aacute;logo de beneficios</h1>
+    {% if is_granted('ROLE_MANAGER') %}
+        <a href="{{ path('app_benefit_new') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> Nuevo beneficio
+        </a>
+    {% endif %}
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        {% if benefits|length > 0 %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3" style="width: 60px;">#</th>
+                            <th>Nombre</th>
+                            <th>Tipo</th>
+                            <th>Valor</th>
+                            <th class="d-none d-md-table-cell">M&aacute;x.</th>
+                            <th class="d-none d-lg-table-cell">Nivel m&iacute;n.</th>
+                            <th class="d-none d-lg-table-cell">Vigencia</th>
+                            <th>Estado</th>
+                            {% if is_granted('ROLE_MANAGER') %}
+                                <th class="text-end pe-3">Acciones</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for benefit in benefits %}
+                        <tr>
+                            <td class="ps-3 text-muted">{{ benefit.id }}</td>
+                            <td class="fw-medium">{{ benefit.name }}</td>
+                            <td>
+                                <span class="badge badge-status bg-{{ benefit.type == 'PERCENTAGE' ? 'info' : 'success' }}">
+                                    {{ benefit.type == 'PERCENTAGE' ? 'Porcentaje' : 'Importe fijo' }}
+                                </span>
+                            </td>
+                            <td class="fw-medium">
+                                {% if benefit.type == 'PERCENTAGE' %}
+                                    {{ benefit.value }}%
+                                {% else %}
+                                    {{ benefit.value }} &euro;
+                                {% endif %}
+                            </td>
+                            <td class="d-none d-md-table-cell">
+                                {% if benefit.type == 'PERCENTAGE' %}
+                                    {{ benefit.maxValue }}%
+                                {% else %}
+                                    {{ benefit.maxValue }} &euro;
+                                {% endif %}
+                            </td>
+                            <td class="d-none d-lg-table-cell">
+                                <span class="badge bg-{{ ['', 'info', 'primary', 'warning', 'danger'][benefit.minHierarchyLevelRequired] }}">
+                                    Nivel {{ benefit.minHierarchyLevelRequired }}
+                                </span>
+                            </td>
+                            <td class="d-none d-lg-table-cell">
+                                {% if benefit.validFrom or benefit.validTo %}
+                                    <span class="text-muted">
+                                        {% if benefit.validFrom %}{{ benefit.validFrom|date('d/m/Y') }}{% else %}-{% endif %}
+                                        &rarr;
+                                        {% if benefit.validTo %}{{ benefit.validTo|date('d/m/Y') }}{% else %}-{% endif %}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">Sin l&iacute;mite</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if benefit.active %}
+                                    <span class="badge badge-status bg-success">Activo</span>
+                                {% else %}
+                                    <span class="badge badge-status bg-secondary">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            {% if is_granted('ROLE_MANAGER') %}
+                            <td class="text-end pe-3">
+                                <a href="{{ path('app_benefit_edit', {id: benefit.id}) }}" class="btn btn-sm btn-outline-primary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-warning bg-opacity-10 mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-gift text-warning" style="font-size: 2rem;"></i>
+                </div>
+                <h5 class="text-muted">No hay beneficios en el cat&aacute;logo</h5>
+                <p class="text-muted mb-3">Crea el primer beneficio para ofrecer a tus referidos.</p>
+                {% if is_granted('ROLE_MANAGER') %}
+                    <a href="{{ path('app_benefit_new') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i> Crear el primero
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
