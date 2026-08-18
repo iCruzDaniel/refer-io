@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Iniciar sesi&oacute;n &middot; ReferIO{% endblock %}
+
+{% block body_unauthenticated %}
+<div class="min-vh-100 d-flex align-items-center" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-sm-8 col-md-5 col-lg-4">
+                {# Brand header #}
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 mb-3" style="width: 64px; height: 64px;">
+                        <i class="bi bi-diagram-3-fill text-primary fs-2"></i>
+                    </div>
+                    <h1 class="h3 fw-bold mb-1">ReferIO</h1>
+                    <p class="text-muted mb-0">Sistema de referidos y beneficios</p>
+                </div>
+
+                {# Login card #}
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <h2 class="h5 fw-semibold mb-3">Iniciar sesi&oacute;n</h2>
+
+                        {% if error %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+                                {{ error.messageKey|trans(error.messageData, 'security') }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                            </div>
+                        {% endif %}
+
+                        {% for label, messages in app.flashes %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                                </div>
+                            {% endfor %}
+                        {% endfor %}
+
+                        <form method="post" action="{{ path('app_login') }}">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                            <div class="mb-3">
+                                <label for="username" class="form-label fw-medium">Email</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-envelope text-muted"></i></span>
+                                    <input type="email"
+                                           id="username"
+                                           name="_username"
+                                           class="form-control"
+                                           value="{{ last_username }}"
+                                           placeholder="tu@email.com"
+                                           required
+                                           autofocus
+                                           autocomplete="email">
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="password" class="form-label fw-medium">Contrase&ntilde;a</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-lock text-muted"></i></span>
+                                    <input type="password"
+                                           id="password"
+                                           name="_password"
+                                           class="form-control"
+                                           placeholder="Tu contrase&ntilde;a"
+                                           required
+                                           autocomplete="current-password">
+                                </div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar sesi&oacute;n
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <p class="text-center text-muted small mt-4">
+                    ReferIO &middot; Sistema de gesti&oacute;n de referidos y beneficios
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
