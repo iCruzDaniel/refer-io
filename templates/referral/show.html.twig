@@ -1,0 +1,140 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Referido #{{ referral.id }} &middot; ReferIO{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1><i class="bi bi-person-lines-fill me-2 text-primary"></i>Referido #{{ referral.id }}</h1>
+    <a href="{{ path('app_referral_index') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Volver
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold"><i class="bi bi-person me-1"></i> Datos del cliente</span>
+                {% set statusColors = {
+                    'PENDING': 'warning',
+                    'CONTACTED': 'info',
+                    'CONVERTED': 'success',
+                    'REJECTED': 'danger',
+                    'EXPIRED': 'secondary'
+                } %}
+                <span class="badge badge-status bg-{{ statusColors[referral.status] ?? 'secondary' }}">
+                    {% if referral.status == 'PENDING' %}Pendiente
+                    {% elseif referral.status == 'CONTACTED' %}Contactado
+                    {% elseif referral.status == 'CONVERTED' %}Convertido
+                    {% elseif referral.status == 'REJECTED' %}Rechazado
+                    {% elseif referral.status == 'EXPIRED' %}Expirado
+                    {% else %}{{ referral.status }}
+                    {% endif %}
+                </span>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-muted">Nombre</dt>
+                    <dd class="col-sm-8 fw-medium">{{ referral.customerName }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Email</dt>
+                    <dd class="col-sm-8">{{ referral.customerEmail }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Tel&eacute;fono</dt>
+                    <dd class="col-sm-8">{{ referral.customerPhone ?? '-' }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Referido por</dt>
+                    <dd class="col-sm-8">{{ referral.referredBy.fullName }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Organizaci&oacute;n</dt>
+                    <dd class="col-sm-8">{{ referral.organization.name }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Creado</dt>
+                    <dd class="col-sm-8">{{ referral.createdAt|date('d/m/Y H:i') }}</dd>
+
+                    {% if referral.updatedAt %}
+                        <dt class="col-sm-4 text-muted">Actualizado</dt>
+                        <dd class="col-sm-8">{{ referral.updatedAt|date('d/m/Y H:i') }}</dd>
+                    {% endif %}
+
+                    <dt class="col-sm-4 text-muted">Notas</dt>
+                    <dd class="col-sm-8">{{ referral.notes ?? '-' }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-semibold">
+                <i class="bi bi-lightning me-1"></i> Acciones
+            </div>
+            <div class="card-body d-flex flex-column gap-2">
+                {% if referral.status == 'PENDING' %}
+                    <form action="{{ path('app_referral_contacted', {id: referral.id}) }}" method="post">
+                        <button type="submit" class="btn btn-info w-100">
+                            <i class="bi bi-telephone me-1"></i> Marcar como contactado
+                        </button>
+                    </form>
+                {% endif %}
+
+                {% if referral.status in ['PENDING', 'CONTACTED'] %}
+                    <form action="{{ path('app_referral_converted', {id: referral.id}) }}" method="post">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-check-circle me-1"></i> Marcar como convertido
+                        </button>
+                    </form>
+                    <form action="{{ path('app_referral_rejected', {id: referral.id}) }}" method="post">
+                        <button type="submit" class="btn btn-outline-danger w-100">
+                            <i class="bi bi-x-circle me-1"></i> Marcar como rechazado
+                        </button>
+                    </form>
+                    <a href="{{ path('app_coupon_new', {referralId: referral.id}) }}" class="btn btn-primary w-100">
+                        <i class="bi bi-ticket-perforated me-1"></i> Emitir cup&oacute;n
+                    </a>
+                {% endif %}
+
+                {% if referral.status in ['CONVERTED', 'REJECTED', 'EXPIRED'] %}
+                    <div class="text-center py-3">
+                        <i class="bi bi-lock text-muted fs-1"></i>
+                        <p class="text-muted small mb-0 mt-2">
+                            Este referido est&aacute; en estado final y no admite m&aacute;s cambios.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if referral.coupons|length > 0 %}
+            <div class="card shadow-sm border-0 mt-4">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-ticket-perforated me-1"></i> Cupones emitidos
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for coupon in referral.coupons %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <a href="{{ path('app_coupon_show', {id: coupon.id}) }}" class="text-decoration-none fw-medium">
+                                <code>{{ coupon.code }}</code>
+                            </a>
+                            {% set couponColors = {
+                                'ACTIVE': 'success',
+                                'USED': 'info',
+                                'EXPIRED': 'secondary',
+                                'CANCELLED': 'danger'
+                            } %}
+                            <span class="badge badge-status bg-{{ couponColors[coupon.status] ?? 'secondary' }}">
+                                {% if coupon.status == 'ACTIVE' %}Activo
+                                {% elseif coupon.status == 'USED' %}Canjeado
+                                {% elseif coupon.status == 'EXPIRED' %}Expirado
+                                {% elseif coupon.status == 'CANCELLED' %}Cancelado
+                                {% else %}{{ coupon.status }}
+                                {% endif %}
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
