@@ -1,219 +1,110 @@
 <p align="center">
-  <img src=".github/images/icon.jpg" alt="ReferIO Icon" width="120" style="border-radius: 50%;" />
+  <img src=".github/images/cover.jpg" alt="ReferIO — gestión de referidos y cupones de descuento" width="100%" />
 </p>
 
 <h1 align="center">ReferIO</h1>
 
 <p align="center">
-  <strong>Employee Referral & Coupon Management Platform</strong><br/>
-  <em>Gestiona referidos, beneficios y cupones de descuento con control de acceso jerárquico.</em>
+  <strong>Gestiona referidos y cupones de descuento con límites por nivel jerárquico.</strong><br/>
+  <em>Una empresa, cuatro roles y una regla: nadie ofrece un descuento que su nivel no permite.</em>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Symfony-7.x-000000?style=flat&logo=symfony&logoColor=white" alt="Symfony 7" />
+  <img src="https://img.shields.io/badge/estado-MVP%20funcional-blue?style=flat" alt="Estado: MVP funcional" />
+  <img src="https://img.shields.io/badge/Symfony-7.4-000000?style=flat&logo=symfony&logoColor=white" alt="Symfony 7.4" />
   <img src="https://img.shields.io/badge/PHP-8.3-777BB4?style=flat&logo=php&logoColor=white" alt="PHP 8.3" />
   <img src="https://img.shields.io/badge/MySQL-8.0-4479A1?style=flat&logo=mysql&logoColor=white" alt="MySQL 8" />
-  <img src="https://img.shields.io/badge/Bootstrap-5-7952B3?style=flat&logo=bootstrap&logoColor=white" alt="Bootstrap 5" />
-  <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=flat&logo=docker&logoColor=white" alt="Docker" />
-  <img src="https://img.shields.io/badge/PHPUnit-12-3F7C3F?style=flat&logo=phpunit&logoColor=white" alt="PHPUnit" />
+  <img src="https://img.shields.io/badge/pruebas-33%20casos-brightgreen?style=flat" alt="33 pruebas" />
+  <img src="https://img.shields.io/badge/licencia-propietaria-lightgrey?style=flat" alt="Licencia propietaria" />
 </p>
 
-<p align="center">
-  <img src="https://img.shields.io/github/license/cruz/ReferIO?style=flat" alt="License" />
-  <img src="https://img.shields.io/badge/status-MVP-blue?style=flat" alt="Status" />
-  <img src="https://img.shields.io/badge/contributions-welcome-green?style=flat" alt="Contributions" />
-</p>
+**Demo local:** [cómo ejecutarlo](#cómo-ejecutarlo) · **Código:** [GitHub](https://github.com/iCruzDaniel/refer-io) · **Stack:** Symfony 7.4 · PHP 8.3 · MySQL 8 · Bootstrap 5 · Docker
 
 ---
 
-<p align="center">
-  <img src=".github/images/cover.jpg" alt="ReferIO Cover" width="100%" />
-</p>
+## El problema
 
----
+RRHH y ventas gestionan referidos en hojas de cálculo y correos: no hay trazabilidad del cupón ni forma de impedir que un empleado ofrezca más descuento del que su rol permite. ReferIO centraliza el flujo y aplica ese límite en el servidor, no en la buena voluntad del usuario.
 
-## About
+## Qué hace
 
-**ReferIO** is a web platform for companies to manage an **employee referral program** with discounts and benefits. Employees, based on their **hierarchy level**, can issue coupons to potential customers they refer.
+- Emite cupones solo si el nivel del empleado alcanza el mínimo del beneficio y el descuento no supera su tope.
+- Registra referidos y mueve su estado por `PENDING → CONTACTED → CONVERTED | REJECTED | EXPIRED`.
+- Canjea un cupón una sola vez y bloquea los expirados, usados o cancelados.
+- Restringe la cancelación a `ROLE_MANAGER` y `ROLE_ADMIN` mediante voters.
+- Genera códigos `RFIO-XXXXXXXX` con vencimiento a 30 días.
+- Administra organizaciones, empleados, beneficios y cupones desde un panel responsive.
 
-The system enforces that the discount granted never exceeds the limit allowed for the employee's role, tracks the full lifecycle of referrals (from registration to conversion) and coupons (issued → used/expired).
+**Jerarquía:** `ROLE_ADMIN` (4) > `ROLE_MANAGER` (3) > `ROLE_SUPERVISOR` (2) > `ROLE_EMPLOYEE` (1).
 
-### Key Features
+## Prueba visual
 
-- Role-based authentication with hierarchy levels (Admin, Manager, Supervisor, Employee)
-- Referral management with status tracking (`PENDING` → `CONTACTED` → `CONVERTED`)
-- Benefit catalog with hierarchy-level restrictions
-- Coupon issuance with automatic validation of discounts and permissions
-- Coupon redemption and cancellation with audit trail
-- Responsive UI with Bootstrap 5 sidebar layout
+```mermaid
+flowchart TD
+    A[Empleado elige un referido] --> B[Catálogo filtra beneficios por nivel]
+    B --> C{minHierarchyLevel ≤ nivel?}
+    C -- No --> X[Beneficio no disponible]
+    C -- Sí --> D{descuento ≤ maxValue?}
+    D -- No --> Y[Rechazo con error]
+    D -- Sí --> E[Cupón ACTIVE por 30 días]
+```
 
-### Hierarchy Model
+La regla se aplica dos veces: el catálogo filtra beneficios por nivel y `CouponService` vuelve a validar antes de persistir.
 
-| Role | Level | Capabilities |
-|------|-------|-------------|
-| `ROLE_ADMIN` | 4 | Full access — manage organizations, employees, all coupons |
-| `ROLE_MANAGER` | 3 | Manage benefits, cancel any coupon |
-| `ROLE_SUPERVISOR` | 2 | Issue coupons within limits, manage referrals |
-| `ROLE_EMPLOYEE` | 1 | Register referrals, issue coupons within limits |
+## Stack
 
----
+| Capa | Tecnología | Por qué |
+|------|------------|---------|
+| Backend | Symfony 7.4 · PHP 8.3 | Servicios, formularios y seguridad integrados sin framework propio. |
+| Datos | MySQL 8 · Doctrine ORM + Migrations | Relaciones claras y migraciones reproducibles. |
+| Interfaz | Twig · Bootstrap 5 (AssetMapper) | Panel responsive sin pipeline de Node. |
+| Seguridad | Security Bundle · Voters | Roles jerárquicos y permisos finos por entidad. |
+| Pruebas | PHPUnit 12 · WebTestCase · Faker | Unitarios de servicio y flujos HTTP reales. |
+| Infra | Docker Compose · Nginx · PHP-FPM | Un comando levanta app, base de datos y Adminer. |
 
-## Tech Stack
+## Arquitectura
 
-| Layer | Technology |
-|-------|-----------|
-| Framework | Symfony 7.x · PHP 8.3 |
-| Architecture | MVC (Controller → Service → Doctrine Entity) |
-| Database | MySQL 8.0 |
-| ORM | Doctrine ORM + Migrations |
-| Frontend | Bootstrap 5 (AssetMapper) + Twig |
-| Auth | Symfony Security Bundle (form_login) |
-| Authorization | Roles + Custom Voters |
-| Testing | PHPUnit + WebTestCase + Fixtures + Faker |
-| Infra | Docker Compose (Nginx + PHP-FPM + MySQL) |
+```mermaid
+flowchart LR
+    U[Navegador] --> N[Nginx]
+    N --> C[Controllers]
+    C --> S[Services]
+    C --> V[Voters]
+    S --> R[Repositories]
+    R --> DB[(MySQL 8)]
+```
 
----
+Controladores delgados: reciben HTTP y delegan. La lógica de negocio vive en `src/Service`, los permisos en `src/Security/Voter` y los invariantes también en las entidades.
 
-## Quick Start
-
-### Prerequisites
-
-- [Docker](https://docs.docker.com/get-docker/) & Docker Compose
-- Git
-
-### Installation
+## Cómo ejecutarlo
 
 ```bash
-# Clone the repository
-git clone https://github.com/cruz/ReferIO.git
-cd ReferIO
-
-# Start containers
-docker compose up -d
-
-# Enter the PHP container
-docker compose exec php bash
-
-# Create database & run migrations
-php bin/console doctrine:database:create
-php bin/console doctrine:migrations:migrate --no-interaction
-
-# Load sample data
-php bin/console doctrine:fixtures:load --no-interaction
-
-# Done! Open in your browser
+docker compose up -d --build
+docker compose exec php php bin/console doctrine:database:create --if-not-exists
+docker compose exec php sh -c "php bin/console doctrine:migrations:migrate --no-interaction && php bin/console doctrine:fixtures:load --no-interaction"
 ```
 
-### Access
+Abre [http://localhost:8080](http://localhost:8080) y entra con `ana.martinez@referio.demo` / `password123` (Admin). Adminer queda en [http://localhost:8081](http://localhost:8081).
 
-| Service | URL | Description |
-|---------|-----|-------------|
-| Application | [http://localhost:8080](http://localhost:8080) | Main app |
-| Adminer | [http://localhost:8081](http://localhost:8081) | Database UI |
+> Otros usuarios de demo: `carlos.lopez@referio.demo` (Manager), `maria.garcia@referio.demo` (Supervisor) y `juan.perez@referio.demo` (Employee). Todos usan `password123`.
 
-### Test Credentials
+## Decisiones técnicas
 
-All passwords: `password123`
+- **Doble validación de la jerarquía:** catálogo + servicio. Cuesta duplicar la regla, pero evita que un cambio de UI abra un bypass de permisos.
+- **Controladores delgados y servicios explícitos:** más archivos, pero los flujos de cupón y referido se prueban sin HTTP.
+- **Estados validados en la entidad y transiciones en el servicio:** un estado fuera del enum falla en el dominio; las reglas de canje y cancelación viven en el servicio.
+- **Bootstrap vía AssetMapper:** sin build de Node; a cambio, no hay compilación de SCSS propia.
+- **Docker como entorno reproducible:** los mismos contenedores en desarrollo y producción; a cambio, exige Docker instalado.
 
-| Email | Role | Level |
-|-------|------|-------|
-| `ana.martinez@referio.demo` | ROLE_ADMIN | 4 |
-| `carlos.lopez@referio.demo` | ROLE_MANAGER | 3 |
-| `maria.garcia@referio.demo` | ROLE_SUPERVISOR | 2 |
-| `juan.perez@referio.demo` | ROLE_EMPLOYEE | 1 |
+## Estado
 
----
+- **Funciona hoy:** login, referidos, emisión/canje/cancelación de cupones y panel por rol. Suite: 33 pruebas y 93 aserciones.
+- **Siguiente:** desplegar con `docker-compose.prod.yml` y resolver 2 deprecaciones de Symfony Validator para dejar la suite en verde.
 
-## Running Tests
+## Contacto
 
-```bash
-# Inside the PHP container
-php bin/phpunit
-
-# Single test file
-php bin/phpunit tests/Unit/Service/CouponServiceTest.php
-```
+[GitHub](https://github.com/iCruzDaniel) · [Repositorio](https://github.com/iCruzDaniel/refer-io) · [Issues](https://github.com/iCruzDaniel/refer-io/issues)
 
 ---
 
-## Architecture
-
-```
-Browser
-  └─► Nginx (reverse proxy, port 8080)
-        └─► PHP-FPM (Symfony)
-              ├─► Controller    ← HTTP routes
-              ├─► Service       ← Business logic
-              ├─► Voter         ← Authorization
-              ├─► Entity        ← Doctrine ORM
-              └─► Repository    ← Database queries
-                    └─► MySQL 8 (port 3306)
-```
-
-### Project Structure
-
-```
-src/
-├── Controller/       → Thin controllers (HTTP entry points)
-├── Entity/           → Doctrine entities (Organization, Employee, Benefit, Referral, Coupon)
-├── Repository/       → Auto-generated database queries
-├── Service/          → Business logic (CouponService, ReferralService, HierarchyPolicyService)
-├── Security/Voter/   → Fine-grained authorization (BenefitVoter, CouponVoter, ReferralVoter)
-├── Form/             → Symfony form types
-├── DataFixtures/     → Test data with Faker
-templates/            → Twig templates (Bootstrap 5)
-tests/
-├── Unit/             → Service tests
-└── Functional/       → WebTestCase controller tests
-```
-
----
-
-## Business Rules
-
-1. **Hierarchy enforcement** — An employee can only offer benefits where `minHierarchyLevelRequired ≤ employee.hierarchyLevel`
-2. **Discount cap** — `discountValueApplied` never exceeds `benefit.maxValue`
-3. **Single-use coupons** — Coupons can only be redeemed once (`ACTIVE` → `USED`)
-4. **Cancellation restricted** — Only `ROLE_MANAGER` and `ROLE_ADMIN` can cancel coupons
-5. **Automatic expiry** — Coupons expire after 30 days from issuance
-
----
-
-## Project Status
-
-- [x] Phase 0: Project setup & Docker
-- [x] Phase 1: Entities & Doctrine
-- [x] Phase 2: Authentication
-- [x] Phase 3: Employee & Organization CRUD
-- [x] Phase 4: Benefit CRUD
-- [x] Phase 5: Referral management
-- [x] Phase 6: Coupon issuance & validation
-- [x] Phase 7: Voters & authorization
-- [x] Phase 8: Dashboard & KPIs
-- [x] Phase 9: Testing
-- [x] Phase 10: UI polish
-- [ ] Phase 11: Production deployment
-
----
-
-## Contributing
-
-Contributions are welcome! Please read the `ReferIO_SDD.md` for the full design document and `AGENTS.md` for development guidelines.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feat/amazing-feature`)
-3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
-4. Push to the branch (`git push origin feat/amazing-feature`)
-5. Open a Pull Request
-
----
-
-## License
-
-This project is proprietary. All rights reserved.
-
----
-
-<p align="center">
-  Built with <strong>Symfony 7</strong> · <strong>PHP 8.3</strong> · <strong>MySQL 8</strong> · <strong>Bootstrap 5</strong> · <strong>Docker</strong>
-</p>
+<sub>Licencia propietaria. Todos los derechos reservados.</sub>
